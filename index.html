@@ -349,7 +349,13 @@ setStatus("가족 플래너 창 확인 완료! 연결 신호 전송 중...");
 });
 
 function setStatus(message) {
-  statusElement.textContent = message;
+  const element = document.getElementById("status");
+
+  if (element) {
+    element.textContent = message;
+  } else {
+    console.error("다온이 상태 표시 영역을 찾을 수 없습니다.");
+  }
 }
 
 function addConversation(message) {
