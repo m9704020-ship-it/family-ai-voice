@@ -513,8 +513,17 @@ socket.onopen = () => {
           model: "models/" + MODEL,
 
           generationConfig: {
-            responseModalities: ["AUDIO"]
-          },
+  responseModalities: ["AUDIO"],
+
+  speechConfig: {
+    voiceConfig: {
+      prebuiltVoiceConfig: {
+        voiceName:
+          document.getElementById("daonVoice").value
+      }
+    }
+  }
+},
 
           systemInstruction: {
             parts: [{
