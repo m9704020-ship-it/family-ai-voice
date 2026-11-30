@@ -884,7 +884,7 @@ console.log("다온이 관광정보 검색 기능 호출:", call.args);
             }
           });
 
-        } catch (error) {
+                } catch (error) {
 
           console.error("관광정보 검색 오류:", error);
 
@@ -897,6 +897,81 @@ console.log("다온이 관광정보 검색 기능 호출:", call.args);
           });
 
         }
+
+      } else if (call.name === "get_family_school_meals") {
+
+        console.log("가족 급식 조회 시작:", call.args);
+
+        try {
+
+          const date = String(call.args?.date || "").trim();
+
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            throw new Error("조회 날짜 형식이 올바르지 않습니다.");
+          }
+
+          const requestId =
+            Date.now().toString() +
+            Math.random().toString(36).slice(2);
+
+          const results = await new Promise((resolve, reject) => {
+
+            const timeout = setTimeout(() => {
+              cleanup();
+              reject(new Error("급식 조회 시간이 초과되었습니다."));
+            }, 30000);
+
+            function cleanup() {
+              clearTimeout(timeout);
+              window.removeEventListener("daon-meal-search-results", onResults);
+              window.removeEventListener("daon-meal-search-error", onError);
+            }
+
+            function onResults(event) {
+              if (event.detail.requestId !== requestId) return;
+              cleanup();
+              resolve(event.detail.results);
+            }
+
+            function onError(event) {
+              if (event.detail.requestId !== requestId) return;
+              cleanup();
+              reject(new Error(event.detail.error || "급식 조회 실패"));
+            }
+
+            window.addEventListener("daon-meal-search-results", onResults);
+            window.addEventListener("daon-meal-search-error", onError);
+
+            window.opener.postMessage({
+              type: "DAON_MEAL_SEARCH_REQUEST",
+              requestId: requestId,
+              date: date
+            }, "*");
+
+          });
+
+          functionResponses.push({
+            id: call.id,
+            name: call.name,
+            response: {
+              result: results
+            }
+          });
+
+        } catch (error) {
+
+          console.error("가족 급식 조회 오류:", error);
+
+          functionResponses.push({
+            id: call.id,
+            name: call.name,
+            response: {
+              error: error.message
+            }
+          });
+
+        }
+
       }
     }
 
