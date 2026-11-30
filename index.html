@@ -231,7 +231,33 @@ window.addEventListener("message", (event) => {
 
     return;
   }
+  // 2-1. 가족 급식 검색 결과 수신
+  if (event.data.type === "DAON_MEAL_SEARCH_RESULTS") {
 
+    console.log("가족 급식 검색 결과 수신:", event.data);
+
+    window.dispatchEvent(
+      new CustomEvent("daon-meal-search-results", {
+        detail: event.data
+      })
+    );
+
+    return;
+  }
+
+  // 2-2. 가족 급식 검색 오류 수신
+  if (event.data.type === "DAON_MEAL_SEARCH_ERROR") {
+
+    console.error("가족 급식 검색 오류:", event.data.error);
+
+    window.dispatchEvent(
+      new CustomEvent("daon-meal-search-error", {
+        detail: event.data
+      })
+    );
+
+    return;
+  }
   // 3. 가족 일정 수신
   if (event.data.type !== "FAMILY_PLANNER_DATA") return;
 
