@@ -282,7 +282,18 @@ const calendarEventsForAI = [
   ).values()
 ].map(event => ({
   ...event,
+
+  // 일정 제목 필드 통일
+  summary: event.summary || event.title || "",
+
   dateKST: event.allDay
+    ? new Date(event.start).toLocaleDateString("sv-SE", {
+        timeZone: "Asia/Seoul"
+      })
+    : new Date(event.start).toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul"
+      })
+}));
     ? new Date(event.start).toLocaleDateString("sv-SE", {
         timeZone: "Asia/Seoul"
       })
