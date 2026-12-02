@@ -337,10 +337,7 @@ familyScheduleReady = true;
 
  
 
-  const calendarCount =
-    Array.isArray(payload.calendarEvents)
-      ? payload.calendarEvents.length
-      : 0;
+  const calendarCount = calendarEventsForAI.length;
 
   const personalCount =
     Array.isArray(payload.items)
