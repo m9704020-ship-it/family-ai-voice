@@ -1043,26 +1043,35 @@ if (functionResponses.length > 0) {
 
       if (serverContent) {
 
-        if (serverContent.inputTranscription?.text) {
-          addConversation(
-            "나: " + serverContent.inputTranscription.text
-          );
-        }
+       
+      if (
+        serverContent.inputTranscription &&
+        serverContent.inputTranscription.text
+      ) {
+        addConversation(
+          "나: " + serverContent.inputTranscription.text
+        );
+      }
 
-        if (serverContent.outputTranscription?.text) {
-          addConversation(
-            "AI: " + serverContent.outputTranscription.text
-          );
-        }
+      if (
+        serverContent.outputTranscription &&
+        serverContent.outputTranscription.text
+      ) {
+        addConversation(
+          "AI: " + serverContent.outputTranscription.text
+        );
+      }
 
-        const parts =
-          serverContent.modelTurn?.parts || [];
+      const parts =
+        (serverContent.modelTurn &&
+         serverContent.modelTurn.parts) || [];
 
-        for (const part of parts) {
-          if (part.inlineData?.data) {
-            playAudio(part.inlineData.data);
-          }
+      for (const part of parts) {
+        if (part.inlineData && part.inlineData.data) {
+          playAudio(part.inlineData.data);
         }
+      }
+
 
         if (serverContent.turnComplete) {
           setStatus("듣고 있어요. 계속 이야기해 주세요.");
