@@ -265,17 +265,31 @@ window.addEventListener("message", (event) => {
 const payload = event.data.payload;
 
 // Google 캘린더 일정을 한국 시간 기준으로 정리
-const calendarEventsForAI =
-  (payload.calendarEvents || []).map(event => ({
-    ...event,
-    dateKST: event.allDay
-      ? new Date(event.start).toLocaleDateString("sv-SE", {
-          timeZone: "Asia/Seoul"
-        })
-      : new Date(event.start).toLocaleString("ko-KR", {
-          timeZone: "Asia/Seoul"
-        })
-  }));
+// 다온이가 참고할 Google 캘린더 일정
+// 현재 주간 일정 + 향후 1년 일정 통합
+const allCalendarEvents = [
+  ...(payload.calendarEvents || []),
+  ...(payload.futureCalendarEvents || [])
+];
+
+// 중복 일정 제거 후 날짜 정보 추가
+const calendarEventsForAI = [
+  ...new Map(
+    allCalendarEvents.map(event => [
+      event.id || `${event.summary}_${event.start}`,
+      event
+    ])
+  ).values()
+].map(event => ({
+  ...event,
+  dateKST: event.allDay
+    ? new Date(event.start).toLocaleDateString("sv-SE", {
+        timeZone: "Asia/Seoul"
+      })
+    : new Date(event.start).toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul"
+      })
+}));
 
 // Google 캘린더 일정을 가장 먼저 전달
   // 개인 일정에 실제 날짜 추가 (월요일 = 0)
