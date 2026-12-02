@@ -858,8 +858,11 @@ console.error("다온이 날씨 조회 오류:", error);
 console.log("다온이 관광정보 검색 기능 호출:", call.args);
         try {
 
-          const keyword = call.args?.keyword || "";
-          const areaCode = call.args?.areaCode || "";
+         const keyword =
+  (call.args && call.args.keyword) || "";
+
+const areaCode =
+  (call.args && call.args.areaCode) || "";
 
           if (!keyword.trim()) {
             throw new Error("검색할 관광지 키워드가 없습니다.");
