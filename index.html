@@ -735,7 +735,7 @@ inputAudioTranscription: {},
     };
     
 socket.onmessage = async (event) => {
-
+console.log("Gemini 서버 메시지 원본:", event.data);
   let message = event.data;
 
   if (message instanceof Blob) {
