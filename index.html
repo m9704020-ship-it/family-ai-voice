@@ -1089,11 +1089,25 @@ if (functionResponses.length > 0) {
       reject(new Error("음성 서버 연결 오류"));
     };
 
-    socket.onclose = () => {
-      if (isRunning) {
-        setStatus("연결이 종료되었습니다.");
-      }
-    };
+    socket.onclose = (event) => {
+
+  console.error("Gemini WebSocket 종료 정보:", {
+    code: event.code,
+    reason: event.reason,
+    wasClean: event.wasClean,
+    isRunning: isRunning
+  });
+
+  if (!isRunning) {
+    reject(new Error(
+      "Gemini setup 전에 연결이 종료되었습니다. " +
+      "종료 코드: " + event.code +
+      ", 사유: " + (event.reason || "서버에서 사유를 전달하지 않음")
+    ));
+  } else {
+    setStatus("연결이 종료되었습니다.");
+  }
+};
   });
 }
 
@@ -1191,13 +1205,13 @@ stopButton.disabled = false;
 addConversation("🎙️ 대화를 시작했습니다.");
   } catch (error) {
 
-    console.error(error);
+  console.error("다온이 연결 실패 원인:", error);
 
-    setStatus("연결 오류: " + error.message);
+  stopConversation();
 
-    stopConversation();
+  setStatus("연결 오류: " + error.message);
 
-  }
+}
 }
 
 function stopConversation() {
