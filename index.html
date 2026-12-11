@@ -577,9 +577,11 @@ async function testGeminiFunctionCall() {
                 "일반적인 답변으로 대신하지 마세요."
             }]
           },
-          tools: [{
-            functionDeclarations: [{
-              name: "get_weather",
+          toolConfig: {
+  functionCallingConfig: {
+    mode: "ANY"
+  }
+},
               description: "요청한 지역의 날씨를 조회합니다.",
               parameters: {
                 type: "OBJECT",
