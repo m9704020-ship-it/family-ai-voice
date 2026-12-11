@@ -542,7 +542,127 @@ function playAudio(base64) {
 
   nextPlayTime = startTime + audioBuffer.duration;
 }
+async function testGeminiFunctionCall() {
+  console.log("===== 함수 호출 진단 시작 =====");
 
+  let testSocket = null;
+
+  try {
+    setStatus("함수 호출 테스트 준비 중...");
+
+    const token = await getToken();
+
+    const testUrl =
+      "wss://generativelanguage.googleapis.com/ws/" +
+      "google.ai.generativelanguage.v1alpha." +
+      "GenerativeService.BidiGenerateContentConstrained" +
+      "?access_token=" + encodeURIComponent(token);
+
+    testSocket = new WebSocket(testUrl);
+
+    testSocket.onopen = () => {
+      console.log("진단용 WebSocket 연결 성공");
+
+      testSocket.send(JSON.stringify({
+        setup: {
+          model: "models/" + MODEL,
+          generationConfig: {
+            responseModalities: ["TEXT"]
+          },
+          systemInstruction: {
+            parts: [{
+              text:
+                "당신은 함수 호출 진단을 수행합니다. " +
+                "사용자가 날씨를 물으면 반드시 get_weather 함수를 호출하세요. " +
+                "일반적인 답변으로 대신하지 마세요."
+            }]
+          },
+          tools: [{
+            functionDeclarations: [{
+              name: "get_weather",
+              description: "요청한 지역의 날씨를 조회합니다.",
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  location: {
+                    type: "STRING",
+                    description: "날씨를 조회할 지역"
+                  }
+                },
+                required: ["location"]
+              }
+            }]
+          }]
+        }
+      }));
+    };
+
+    testSocket.onmessage = async (event) => {
+      let message = event.data;
+
+      if (message instanceof Blob) {
+        message = await message.text();
+      }
+
+      const data = JSON.parse(message);
+
+      console.log("진단 서버 응답:", data);
+
+      if (data.setupComplete) {
+        console.log("진단 setup 완료");
+
+        testSocket.send(JSON.stringify({
+          clientContent: {
+            turns: [{
+              role: "user",
+              parts: [{
+                text: "부산 사하구 다대동의 현재 날씨를 조회해 줘."
+              }]
+            }],
+            turnComplete: true
+          }
+        }));
+
+        return;
+      }
+
+      if (data.toolCall) {
+        console.log("진단 성공! 함수 호출 수신:", data.toolCall);
+
+        setStatus("함수 호출 성공! 콘솔을 확인하세요.");
+        testSocket.close();
+        return;
+      }
+
+      if (data.serverContent) {
+        console.log("진단 응답에 toolCall 없음:", data.serverContent);
+      }
+
+      if (data.error) {
+        console.error("진단 오류:", data.error);
+        setStatus("진단 오류: " + data.error.message);
+        testSocket.close();
+      }
+    };
+
+    testSocket.onerror = (error) => {
+      console.error("진단 WebSocket 오류:", error);
+      setStatus("진단 WebSocket 오류");
+    };
+
+    testSocket.onclose = (event) => {
+      console.log("진단 연결 종료:", event.code, event.reason);
+    };
+
+  } catch (error) {
+    console.error("함수 호출 진단 실패:", error);
+    setStatus("진단 실패: " + error.message);
+
+    if (testSocket) {
+      testSocket.close();
+    }
+  }
+}
 function connectGemini(token) {
   return new Promise((resolve, reject) => {
 
