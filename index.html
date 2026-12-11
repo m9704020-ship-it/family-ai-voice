@@ -678,7 +678,8 @@ tools: [{
 
     {
       name: "get_weather",
-      description: "부산 사하구 다대동 또는 사용자가 요청한 지역의 현재 날씨를 조회합니다.",
+  behavior: "BLOCKING",
+  description: "부산 사하구 다대동 또는 사용자가 요청한 지역의 현재 날씨를 조회합니다.",
       parameters: {
         type: "OBJECT",
         properties: {
