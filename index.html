@@ -577,6 +577,13 @@ async function testGeminiFunctionCall() {
     }]
   },
 
+toolConfig: {
+  functionCallingConfig: {
+    mode: "ANY",
+    allowedFunctionNames: ["get_weather"]
+  }
+},
+
   tools: [{
     functionDeclarations: [{
       name: "get_weather",
