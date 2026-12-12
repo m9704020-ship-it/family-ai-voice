@@ -874,7 +874,10 @@ console.log("Gemini 서버 메시지 원본:", event.data);
   }
 
   const data = JSON.parse(message);
-  console.log("Gemini 수신 메시지 파싱 결과:", data);
+  console.log(
+  "Gemini 수신 메시지 상세:",
+  JSON.stringify(data, null, 2)
+);
   
   if (data.toolCall) console.log("다온이 도구 호출 확인:", data.toolCall);
 // 다온이의 날씨 조회 함수 처리
