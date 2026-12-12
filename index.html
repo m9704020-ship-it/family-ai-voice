@@ -563,45 +563,49 @@ async function testGeminiFunctionCall() {
     testSocket.onopen = () => {
       console.log("진단용 WebSocket 연결 성공");
 
-      testSocket.send(JSON.stringify({
-        setup: {
-  model: "models/" + MODEL,
+    
+testSocket.send(JSON.stringify({
+  setup: {
+    model: "models/" + MODEL,
 
-  generationConfig: {
-    responseModalities: ["TEXT"]
-  },
+    generationConfig: {
+      responseModalities: ["TEXT"]
+    },
 
-  systemInstruction: {
-    parts: [{
-      text: "당신은 함수 호출 진단을 수행합니다. 사용자가 날씨를 물으면 반드시 get_weather 함수를 호출하세요. 일반적인 답변으로 대신하지 마세요."
-    }]
-  },
+    systemInstruction: {
+      parts: [{
+        text: "당신은 함수 호출 진단을 수행합니다. 사용자가 날씨를 물으면 반드시 get_weather 함수를 호출하세요. 일반적인 답변으로 대신하지 마세요."
+      }]
+    },
 
-toolConfig: {
-  functionCallingConfig: {
-    mode: "ANY",
-    allowedFunctionNames: ["get_weather"]
-  }
-},
-
-  tools: [{
-    functionDeclarations: [{
-      name: "get_weather",
-      description: "요청한 지역의 날씨를 조회합니다.",
-      parameters: {
-        type: "OBJECT",
-        properties: {
-          location: {
-            type: "STRING",
-            description: "날씨를 조회할 지역"
-          }
-        },
-        required: ["location"]
+    toolConfig: {
+      functionCallingConfig: {
+        mode: "ANY",
+        allowedFunctionNames: ["get_weather"]
       }
-    }]
-   }]
+    },
+
+    tools: [{
+      functionDeclarations: [{
+        name: "get_weather",
+        description: "요청한 지역의 날씨를 조회합니다.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            location: {
+              type: "STRING",
+              description: "날씨를 조회할 지역"
+            }
+          },
+          required: ["location"]
         }
-      }));
+      }]
+    }]
+  }
+}));
+
+console.log("진단 setup 전송 완료");
+
     };
 
     testSocket.onmessage = async (event) => {
