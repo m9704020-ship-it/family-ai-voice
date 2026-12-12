@@ -563,7 +563,7 @@ async function testGeminiFunctionCall() {
     testSocket.onopen = () => {
       console.log("진단용 WebSocket 연결 성공");
 
-    
+try {    
 testSocket.send(JSON.stringify({
   setup: {
     model: "models/" + MODEL,
@@ -605,7 +605,11 @@ testSocket.send(JSON.stringify({
 }));
 
 console.log("진단 setup 전송 완료");
+} catch (error) {
 
+  console.error("진단 setup 전송 실패:", error);
+
+}
     };
 
     testSocket.onmessage = async (event) => {
