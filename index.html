@@ -559,7 +559,7 @@ window.testSocket = testSocket;
       "?access_token=" + encodeURIComponent(token);
 
     testSocket = new WebSocket(testUrl);
-
+window.testSocket = testSocket;
     testSocket.onopen = () => {
       console.log("진단용 WebSocket 연결 성공");
 
