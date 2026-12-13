@@ -546,9 +546,27 @@ async function testGeminiFunctionCall() {
   console.log("===== 함수 호출 진단 시작 =====");
 
   let testSocket = null;
-  try {
-    setStatus("함수 호출 테스트 준비 중...");
+  let responseText = "";
+  let finished = false;
+  let timer = null;
 
+  function finish(message, success = false) {
+    if (finished) return;
+    finished = true;
+
+    clearTimeout(timer);
+    console.log("===== 진단 최종 결과 =====");
+    console.log(message);
+    if (responseText) console.log("Gemini 답변:", responseText);
+
+    setStatus(success ? "함수 호출 성공" : "함수 호출 미확인");
+
+    if (testSocket && testSocket.readyState < 2) {
+      testSocket.close();
+    }
+  }
+
+  try {
     const token = await getToken();
 
     const testUrl =
@@ -559,71 +577,63 @@ async function testGeminiFunctionCall() {
 
     testSocket = new WebSocket(testUrl);
     window.testSocket = testSocket;
+
+    timer = setTimeout(() => {
+      finish("20초 시간 초과: 함수 호출을 확인하지 못했습니다.");
+    }, 20000);
+
     testSocket.onopen = () => {
-      console.log("진단용 WebSocket 연결 성공");
+      console.log("진단 연결 성공");
 
-try {    
-testSocket.send(JSON.stringify({
-  setup: {
-    model: "models/" + MODEL,
-
-    generationConfig: {
-      responseModalities: ["TEXT"]
-    },
-
-    systemInstruction: {
-      parts: [{
-        text: "당신은 함수 호출 진단을 수행합니다. 사용자가 날씨를 물으면 반드시 get_weather 함수를 호출하세요. 일반적인 답변으로 대신하지 마세요."
-      }]
-    },
-
-    toolConfig: {
-      functionCallingConfig: {
-        mode: "ANY",
-        allowedFunctionNames: ["get_weather"]
-      }
-    },
-
-    tools: [{
-      functionDeclarations: [{
-        name: "get_weather",
-        description: "요청한 지역의 날씨를 조회합니다.",
-        parameters: {
-          type: "OBJECT",
-          properties: {
-            location: {
-              type: "STRING",
-              description: "날씨를 조회할 지역"
+      testSocket.send(JSON.stringify({
+        setup: {
+          model: "models/" + MODEL,
+          generationConfig: {
+            responseModalities: ["TEXT"]
+          },
+          systemInstruction: {
+            parts: [{
+              text: "날씨 질문에는 반드시 get_weather 함수를 호출하세요. 일반 답변은 하지 마세요."
+            }]
+          },
+          toolConfig: {
+            functionCallingConfig: {
+              mode: "ANY",
+              allowedFunctionNames: ["get_weather"]
             }
           },
-          required: ["location"]
+          tools: [{
+            functionDeclarations: [{
+              name: "get_weather",
+              description: "요청한 지역의 날씨를 조회합니다.",
+              parameters: {
+                type: "OBJECT",
+                properties: {
+                  location: { type: "STRING" }
+                },
+                required: ["location"]
+              }
+            }]
+          }]
         }
-      }]
-    }]
-  }
-}));
-
-console.log("진단 setup 전송 완료");
-} catch (error) {
-
-  console.error("진단 setup 전송 실패:", error);
-
-}
+      }));
     };
 
     testSocket.onmessage = async (event) => {
-      let message = event.data;
+      let raw = event.data;
 
-      if (message instanceof Blob) {
-        message = await message.text();
+      if (raw instanceof Blob) raw = await raw.text();
+      if (typeof raw !== "string") return;
+
+      const data = JSON.parse(raw);
+
+      if (data.error) {
+        finish("서버 오류: " + JSON.stringify(data.error));
+        return;
       }
 
-      const data = JSON.parse(message);
-
-      console.log("진단 서버 응답:", data);
-
       if (data.setupComplete) {
-        console.log("진단 setup 완료");
+        console.log("설정 완료: 테스트 질문 전송");
 
         testSocket.send(JSON.stringify({
           clientContent: {
@@ -636,32 +646,31 @@ console.log("진단 setup 전송 완료");
             turnComplete: true
           }
         }));
-
         return;
       }
 
       if (data.toolCall) {
-        console.log("진단 성공! 함수 호출 수신:", data.toolCall);
-
-        setStatus("함수 호출 성공! 콘솔을 확인하세요.");
-        testSocket.close();
+        finish("성공: toolCall 수신", true);
+        console.log("함수 호출 내용:", data.toolCall);
         return;
       }
 
       if (data.serverContent) {
-        console.log("진단 응답에 toolCall 없음:", data.serverContent);
-      }
+        const parts =
+          data.serverContent.modelTurn?.parts || [];
 
-      if (data.error) {
-        console.error("진단 오류:", data.error);
-        setStatus("진단 오류: " + data.error.message);
-        testSocket.close();
+        responseText += parts
+          .map(p => p.text || "")
+          .join("");
+
+        if (data.serverContent.turnComplete) {
+          finish("응답 완료: toolCall 없음");
+        }
       }
     };
 
-    testSocket.onerror = (error) => {
-      console.error("진단 WebSocket 오류:", error);
-      setStatus("진단 WebSocket 오류");
+    testSocket.onerror = () => {
+      finish("WebSocket 연결 오류");
     };
 
     testSocket.onclose = (event) => {
@@ -669,12 +678,7 @@ console.log("진단 setup 전송 완료");
     };
 
   } catch (error) {
-    console.error("함수 호출 진단 실패:", error);
-    setStatus("진단 실패: " + error.message);
-
-    if (testSocket) {
-      testSocket.close();
-    }
+    finish("진단 실행 실패: " + error.message);
   }
 }
 function connectGemini(token) {
