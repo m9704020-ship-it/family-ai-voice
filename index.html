@@ -597,9 +597,10 @@ systemInstruction: {
   }]
 },
 toolConfig: {
-  functionCallingConfig: {
-    mode: "AUTO"
-  }
+ functionCallingConfig: {
+  mode: "ANY",
+  allowedFunctionNames: ["get_weather"]
+}
 },
 tools: [{
   functionDeclarations: [{
