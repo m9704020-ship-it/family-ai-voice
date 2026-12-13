@@ -859,6 +859,20 @@ new Date().toLocaleDateString("ko-KR", {
         },
         required: ["keyword"]
       }
+    },
+    {
+      name: "search_global_tourist_spots",
+      description: "Geoapify를 이용해 해외 관광명소를 검색합니다. 해외 가족여행이나 해외 관광지를 추천할 때 사용합니다.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          keyword: {
+            type: "STRING",
+            description: "검색할 국가와 도시. 예: 일본 오사카, 프랑스 파리, 미국 뉴욕"
+          }
+        },
+        required: ["keyword"]
+      }
     }
     ,
     {
