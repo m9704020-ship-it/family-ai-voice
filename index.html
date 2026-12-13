@@ -626,7 +626,7 @@ tools: [{
       if (typeof raw !== "string") return;
 
       const data = JSON.parse(raw);
-
+console.log("Gemini 진단 원본 응답:", data);
       if (data.error) {
         finish("서버 오류: " + JSON.stringify(data.error));
         return;
