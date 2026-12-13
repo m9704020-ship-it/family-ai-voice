@@ -591,33 +591,29 @@ async function testGeminiFunctionCall() {
           generationConfig: {
             responseModalities: ["TEXT"]
           },
-          systemInstruction: {
-            parts: [{
-              text: "날씨 질문에는 반드시 get_weather 함수를 호출하세요. 일반 답변은 하지 마세요."
-            }]
-          },
-          toolConfig: {
-            functionCallingConfig: {
-              mode: "ANY",
-              allowedFunctionNames: ["get_weather"]
-            }
-          },
-          tools: [{
-            functionDeclarations: [{
-              name: "get_weather",
-              description: "요청한 지역의 날씨를 조회합니다.",
-              parameters: {
-                type: "OBJECT",
-                properties: {
-                  location: { type: "STRING" }
-                },
-                required: ["location"]
-              }
-            }]
-          }]
-        }
-      }));
-    };
+systemInstruction: {
+  parts: [{
+    text: "날씨 질문에는 반드시 get_weather 함수를 호출하세요. 일반 답변은 하지 마세요."
+  }]
+},
+toolConfig: {
+  functionCallingConfig: {
+    mode: "AUTO"
+  }
+},
+tools: [{
+  functionDeclarations: [{
+    name: "get_weather",
+    description: "요청한 지역의 날씨를 조회합니다.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        location: { type: "STRING" }
+      },
+      required: ["location"]
+    }
+  }]
+}]
 
     testSocket.onmessage = async (event) => {
       let raw = event.data;
