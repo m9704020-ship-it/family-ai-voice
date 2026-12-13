@@ -216,7 +216,33 @@ window.addEventListener("message", (event) => {
 
     return;
   }
+// 2. 해외 관광정보 검색 결과 수신
+if (event.data.type === "DAON_GLOBAL_TOUR_SEARCH_RESULTS") {
 
+  console.log("해외 관광정보 검색 결과 수신:", event.data);
+
+  window.dispatchEvent(
+    new CustomEvent("daon-global-tour-search-results", {
+      detail: event.data
+    })
+  );
+
+  return;
+}
+
+// 3. 해외 관광정보 검색 오류 수신
+if (event.data.type === "DAON_GLOBAL_TOUR_SEARCH_ERROR") {
+
+  console.error("해외 관광정보 검색 오류:", event.data);
+
+  window.dispatchEvent(
+    new CustomEvent("daon-global-tour-search-error", {
+      detail: event.data
+    })
+  );
+
+  return;
+}
   // 2. 관광정보 검색 오류 수신
   if (event.data.type === "DAON_TOUR_SEARCH_ERROR") {
 
