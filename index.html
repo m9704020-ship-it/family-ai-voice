@@ -1097,7 +1097,84 @@ const areaCode =
           });
 
         }
+      } else if (call.name === "search_global_tourist_spots") {
 
+        console.log("다온이 해외 관광정보 검색 기능 호출:", call.args);
+
+        try {
+
+          const keyword =
+            (call.args && call.args.keyword) || "";
+
+          if (!keyword.trim()) {
+            throw new Error("검색할 해외 지역이 없습니다.");
+          }
+
+          const requestId =
+            Date.now().toString() +
+            Math.random().toString(36).slice(2);
+
+          const results = await new Promise((resolve, reject) => {
+
+            const timeout = setTimeout(() => {
+              cleanup();
+              reject(new Error("해외 관광정보 검색 시간이 초과되었습니다."));
+            }, 30000);
+
+            function cleanup() {
+              clearTimeout(timeout);
+              window.removeEventListener("daon-global-tour-search-results", onResults);
+              window.removeEventListener("daon-global-tour-search-error", onError);
+            }
+
+            function onResults(event) {
+              if (event.detail.requestId !== requestId) return;
+              cleanup();
+              resolve(event.detail.results || []);
+            }
+
+            function onError(event) {
+              if (event.detail.requestId !== requestId) return;
+              cleanup();
+              reject(new Error(event.detail.error || "해외 관광정보 검색 실패"));
+            }
+
+            window.addEventListener("daon-global-tour-search-results", onResults);
+            window.addEventListener("daon-global-tour-search-error", onError);
+
+            window.opener.postMessage({
+              type: "DAON_GLOBAL_TOUR_SEARCH_REQUEST",
+              requestId: requestId,
+              keyword: keyword
+            }, "*");
+
+          });
+
+          functionResponses.push({
+            id: call.id,
+            name: call.name,
+            response: {
+              result: {
+                keyword: keyword,
+                count: results.length,
+                places: results
+              }
+            }
+          });
+
+        } catch (error) {
+
+          console.error("해외 관광정보 검색 오류:", error);
+
+          functionResponses.push({
+            id: call.id,
+            name: call.name,
+            response: {
+              error: error.message
+            }
+          });
+
+        }
       } else if (call.name === "get_family_school_meals") {
 
         console.log("가족 급식 조회 시작:", call.args);
