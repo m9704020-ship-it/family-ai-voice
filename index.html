@@ -613,7 +613,9 @@ tools: [{
       required: ["location"]
     }
   }]
-}]
+        }
+      }));
+    };
 
     testSocket.onmessage = async (event) => {
       let raw = event.data;
